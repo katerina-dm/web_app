@@ -1,32 +1,42 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 import uvicorn
-
+from fastapi.templating import Jinja2Templates
 app = FastAPI(title="Мое первое веб приложение")
 
-@app.get("/")
-def home():
-    return "Hello world"
+templates = Jinja2Templates(directory="templates")
 
-@app.get("/hello")
-def html_hello():
-    html = """
-    <html>
-        <head></head>
-        <body style=" background-color: red;">
-            <h1> Hello World </h1>
-            <p> Первая страница </p>
-             <a href="http://localhost:8000/file">На страницу file</a>
-        </body>
-    </html>
-            """
-    return HTMLResponse(content=html)
+@app.get("/",response_class=HTMLResponse)
+def index(request: Request):
+    context = {
+        "request": request,
+        "title": "Главная страница",
+        "main_text": "Здесь будет текст для главной страницы с описанием"
+    }
+    return templates.TemplateResponse("index.html", context=context)
 
-@app.get("/file")
-def from_file():
-    with open("templates/index.html", "r", encoding="utf-8") as fl:
-        content = fl.read()
-        return HTMLResponse(content=content)
+@app.get("/about",response_class=HTMLResponse)
+def about(request: Request):
+    context = {
+        "request": request,
+        "title": "О нас ",
+        "people_count": 15, 
+        "mission": "Наша цель - помогать людям переходить дорогу"
+    }
+    return templates.TemplateResponse("about.html", context=context)
+
+
+@app.get("/contacts",response_class=HTMLResponse)
+def contacts(request: Request):
+    context = {
+        "request": request,
+        "title": "Контакты ",
+        "adress": "Павловский Пасад, ул.Павловская д.26", 
+        "phone": "8 (800) 555 - 35 - 35",
+        "email": "top@secret.com"
+    }
+    return templates.TemplateResponse("contacts.html", context=context)
+
 
 if  __name__ == "__main__":
     uvicorn.run("main:app", port=8000, reload=True)
