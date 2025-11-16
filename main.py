@@ -2,6 +2,11 @@ from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 import uvicorn
 from fastapi.templating import Jinja2Templates
+from database.db import Sessionlocal
+from models.orders import Order
+from models.products import Product
+
+
 app = FastAPI(title="Мое первое веб приложение")
 
 templates = Jinja2Templates(directory="templates")
@@ -36,6 +41,21 @@ def contacts(request: Request):
         "email": "top@secret.com"
     }
     return templates.TemplateResponse("contacts.html", context=context)
+
+@app.get("/orders",response_class=HTMLResponse)
+def orders(request: Request):
+    session = Sessionlocal()
+    data = session.query(Order).all()
+    session.close()
+
+    context = {
+        "request": request,
+        "title": " Заказы ",
+        "orders": data
+       
+    }
+    return templates.TemplateResponse("orders.html", context=context)
+   
 
 
 if  __name__ == "__main__":

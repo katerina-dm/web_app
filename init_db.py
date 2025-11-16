@@ -44,6 +44,13 @@ def init_database():
         count=6
     ),
 
+     Order(
+        customer_name = "Жанна", 
+        phone_number="896655536",
+        product_id = 2,
+        count=6
+    ),
+
     ]
     session.add_all(lst2)
     session.commit()#сохранить изменения
